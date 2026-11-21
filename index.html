@@ -120,6 +120,10 @@ h1{margin:0; white-space:nowrap; font-family:var(--font-display); font-weight:80
 .icon-btn[aria-pressed="false"] .x{display:inline}
 #btnMusic .x{display:none}
 #btnMusic[aria-pressed="false"] .x{display:inline}
+.spk{position:fixed; z-index:86; width:42px; height:42px; border-radius:50%; top:calc(env(safe-area-inset-top,0px) + 8px); right:78px; background:rgba(11,37,48,.78); border:2px solid #E8B64A; color:#fff; box-shadow:0 3px 8px rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; padding:0}
+.spk svg{width:22px; height:22px}
+body[data-scr="map"] .spk{top:84px}
+body[data-scr="game"] .spk{top:calc(env(safe-area-inset-top,0px) + 22px); right:22px}
 .panel{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px 12px; display:grid; gap:8px}
 .hud{display:grid; grid-template-columns:auto 1fr 1fr; gap:20px; align-items:end}
 .lbl{display:block; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
@@ -569,12 +573,6 @@ html{font-synthesis-weight:none}
   <header class="top">
     <div class="brand"><img class="mascot-sm" id="hdMascot" alt="" width="44" height="44"><h1>Gemmo Combo</h1></div>
     <div class="lives" title="Vidas"><img id="heartImg" alt="" width="28" height="28"><b id="lives">5</b><small id="lifeT"></small></div>
-    <button class="icon-btn" id="btnMusic" type="button" aria-pressed="true" aria-label="Música">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.6"/><circle cx="17" cy="16" r="2.6"/><path class="x" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg>
-    </button>
-    <button class="icon-btn" id="btnSound" type="button" aria-pressed="true" aria-label="Som">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg>
-    </button>
   </header>
 
   <section class="panel" aria-label="Placar">
@@ -735,9 +733,12 @@ html{font-synthesis-weight:none}
     </div>
   </div>
 </div>
+<button class="icon-btn spk" id="btnMusic" type="button" aria-pressed="true" aria-label="Música ligada" title="Música">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg>
+</button>
 <script src="assets.js?v=79"></script>
-<script src="sounds.js?v=83"></script>
-<script src="i18n.js?v=83"></script>
+<script src="sounds.js?v=84"></script>
+<script src="i18n.js?v=84"></script>
 <script>
 (function(){
 'use strict';
@@ -788,7 +789,7 @@ function loadSave(){
   try{
     const s=JSON.parse(localStorage.getItem('gemmo')||'{}');
     if(s.level>0)maxLevel=Math.min(99999,s.level|0);
-    if(s.sound===false)soundOn=false; if(s.music===false)musicOn=false;
+    if(s.music===false&&localStorage.getItem('gemmo_mus83'))musicOn=false;
     if(typeof s.lives==='number')lives=Math.max(0,Math.min(LIFE_MAX,s.lives|0));
     if(typeof s.lifeTs==='number')lifeTs=s.lifeTs;
     if(s.best&&typeof s.best==='object')best=s.best;
@@ -2075,6 +2076,7 @@ function refreshLegend(){
 const EPBG=[1,0,5,2,4,3];
 function setBg(src){document.documentElement.style.setProperty('--bgimg','url('+src+')');}
 function show(name){
+  document.body.dataset.scr=name;
   musicSet(name==='game'?'game':'menu');
   if(name!=='game')setBg(IMG_SRC.bg);
   $('scrSplash').hidden=name!=='splash'; $('scrMap').hidden=name!=='map'; $('scrHome').hidden=name!=='home'; $('scrGame').hidden=name!=='game';
@@ -2635,15 +2637,10 @@ $('bSwap').addEventListener('click',()=>{ensureAudio(); if(busy||over)return; if
 $('bMoves').addEventListener('click',()=>{ensureAudio(); if(busy||over)return; if(boost.moves<=0){openShop('moves');return;} boost.moves--; moves+=5; save(); refreshBoost(); updateHud(); showBanner('+5 jogadas'); sfx.goal();});
 $('btnHint').addEventListener('click',()=>{ensureAudio(); showHint();});
 $('btnRestart').addEventListener('click',()=>{ensureAudio(); if(busy&&!over)return; startLevel(level,true);});
-$('btnSound').addEventListener('click',()=>{
-  soundOn=!soundOn; $('btnSound').setAttribute('aria-pressed',String(soundOn));
-  $('btnSound').setAttribute('aria-label',soundOn?'Som ligado':'Som desligado');
-  save(); if(soundOn){ensureAudio(); sfx.swap();}
-});
-
 $('btnMusic').addEventListener('click',()=>{
   musicOn=!musicOn; $('btnMusic').setAttribute('aria-pressed',String(musicOn));
   $('btnMusic').setAttribute('aria-label',musicOn?'Música ligada':'Música desligada');
+  try{localStorage.setItem('gemmo_mus83','1');}catch(e){}
   save(); if(musicOn){ensureAudio(); musicStart();} else musicStop();
 });
 if(!musicOn)$('btnMusic').setAttribute('aria-pressed','false');
@@ -2789,10 +2786,8 @@ function drawLegend(){
 }
 $('hdMascot').src=IMG_SRC.wave; $('homeMascot').src=IMG_SRC.wave; $('homeHeart').src=IMG_SRC.heart; $('mapMascot').src=IMG_SRC.wave; $('mapHeart').src=IMG_SRC.heart; $('splashImg').src=IMG_SRC.title; $('splashBg').src=IMG_SRC.title; $('biH').src=IMG_SRC.bstHammer; $('biS').src=IMG_SRC.bstSwap; $('biM').src=IMG_SRC.bstMoves; $('roomImg').src=IMG_SRC.room; $('roomImg2').src=IMG_SRC.roomOk;
 document.documentElement.style.setProperty('--bgimg','url('+IMG_SRC.bg+')'); $('heartImg').src=IMG_SRC.heart;
-loadSave(); try{updateCoins();}catch(e){}
+loadSave(); $('btnMusic').setAttribute('aria-pressed',String(musicOn)); $('btnMusic').setAttribute('aria-label',musicOn?'Música ligada':'Música desligada'); try{updateCoins();}catch(e){}
 loadImgs(()=>{sprites.clear(); ICON={}; drawLegend(); if(spec)updateHud();});
-$('btnSound').setAttribute('aria-pressed',String(soundOn));
-$('btnSound').setAttribute('aria-label',soundOn?'Som ligado':'Som desligado');
 readTokens();
 resize();
 function fitUI(){
@@ -2814,7 +2809,7 @@ $('scrSplash').addEventListener('click',()=>{ensureAudio(); goMap(); setTimeout(
 $('scrSplash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); ensureAudio(); goMap(); setTimeout(()=>showInstall(false),500);}});
 
 /* ---------- guia de instalação (primeiro acesso) ---------- */
-const APP_VER='v83';
+const APP_VER='v84';
 
 /* ---------- aviso de nova versão (evita ficar preso numa versão antiga em cache) ---------- */
 let updNew='';
