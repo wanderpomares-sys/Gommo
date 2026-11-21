@@ -5,3 +5,4 @@ Música de fundo: faixa de Viacheslav Starostin (Pixabay), arquivo "background-m
 Som de troca das gemas (whoosh): Dragon Studio (Pixabay).
 Whooshes de linha limpa: "Basic Whooshes" (Pixabay).
 Explosão circular: "Underwater Explosion", Dragon Studio (Pixabay).
+Sons de vitória, bônus e interface (Pixabay): "Cinematic Awards Fanfare 3" (Pietix), "Rank Up Fanfare" (Chisper), "Modern Logo Reveal & Transition Sound" (DesiFreeMusic), "Arcade" (SoundReality), "Bonus Points", "Menu Beep Short Snap" e "Shine Magic" (Liecio), "Correct" (Dragon Studio), "Game Over" (Mori Sound), "Video Game Power Up" (LazyChillZone), "Camera Flash" (Kauasilbershlachparodes).

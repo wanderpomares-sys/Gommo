@@ -736,8 +736,8 @@ html{font-synthesis-weight:none}
   </div>
 </div>
 <script src="assets.js?v=79"></script>
-<script src="sounds.js?v=79"></script>
-<script src="i18n.js?v=79"></script>
+<script src="sounds.js?v=80"></script>
+<script src="i18n.js?v=80"></script>
 <script>
 (function(){
 'use strict';
@@ -919,23 +919,26 @@ const sfx={
   coins(){if(!smp('coins',.8))tone(1318,.12,'triangle',.07);},
   clear(c){const f=NOTES[Math.min(c-1,7)]; tone(f,.16,'triangle',.09); tone(f*2,.12,'sine',.04,.05);},
   special(){tone(300,.35,'sawtooth',.04,0,4); tone(900,.25,'triangle',.06,.08); smp('bell',.35,1.15);},
-  goal(){[1,3,5].forEach((n,i)=>tone(NOTES[n],.18,'triangle',.08,i*.09)); smp('goal',.5);},
-  win(){
-    if(smp('jwin',.8)){ [2093,2637,3136,2637,3951].forEach((f,i)=>tone(f,.18,'sine',.025,.5+i*.12)); tone(261.63,1.0,'sine',.05,.3); return; }
+  goal(){ if(!smp('goal',.85))[1,3,5].forEach((n,i)=>tone(NOTES[n],.18,'triangle',.08,i*.09)); },
+  win(st){
+    if(smp((st==null||st>=3)?'win3':'win12',.85))return;
     [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.16,'triangle',.09,i*.1));
     [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,1.1,'triangle',.055,.46));
     tone(261.63,1.0,'sine',.09,.46); tone(130.81,1.0,'sine',.08,.46);
     [2093,2637,3136,2637,3951].forEach((f,i)=>tone(f,.18,'sine',.03,.5+i*.12));
   },
   lose(){
-    if(smp('jlose',.8))return;
+    if(smp('jlose',.75))return;
     [[392,0],[370,.32],[349,.64]].forEach(([f,d])=>{tone(f,.3,'sawtooth',.04,d,.94); tone(f/2,.3,'triangle',.06,d,.94);});
     tone(330,1.0,'sawtooth',.045,.98,.62); tone(165,1.0,'triangle',.07,.98,.62);
   },
-  star(i){const f=[659.25,783.99,1046.5][Math.min(2,i)]; tone(f,.3,'triangle',.11); tone(f*2,.22,'sine',.05,.03); tone(f*3,.15,'sine',.025,.06);},
-  record(){ if(smp('jrec',.7)){tone(2093,.2,'sine',.04,.1);return;} [1046.5,1318.5,1568,2093].forEach((f,i)=>tone(f,.14,'triangle',.07,i*.07)); },
-  epi(){ if(!smp('jepi',.8))this.win(); },
-  power(){ smp('power',.7); },
+  star(i){ if(smp('shine'+(1+Math.min(2,i)),.7,1))return; const f=[659.25,783.99,1046.5][Math.min(2,i)]; tone(f,.3,'triangle',.11); tone(f*2,.22,'sine',.05,.03); tone(f*3,.15,'sine',.025,.06);},
+  record(){ smp('shine4',.7); if(smp('jrec',.6,1,.12)){return;} [1046.5,1318.5,1568,2093].forEach((f,i)=>tone(f,.14,'triangle',.07,i*.07)); },
+  epi(){ smp('impact',.85); if(!smp('jepi',.6,1,.2))this.win(3); },
+  power(){ smp('power',.75); },
+  bonusStart(){ if(!smp('arcade',.7))this.special(); },
+  bonusTick(i){ const r=1+Math.min(i,10)*.055; if(!smp('bonus',.95,r)){tone(660+i*60,.09,'triangle',.07); } smp('chip',.35,1+Math.min(i,10)*.04,.01); },
+  bonusEnd(){ smp('flash',.7); smp('coins',.75,1,.12); },
   chip(){ smp('chip',.8); },
   glass(){ if(!smp(Math.random()<.5?'glass':'glass2',.8,.9+Math.random()*.25))glassBreak(.12); },
   lightning(){lightning(); smp('zap',.45,1);},
@@ -1633,14 +1636,14 @@ async function finishBonus(){
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const t=grid[r][c]; if(t&&t.type>=0&&!t.special)cand.push([r,c]);}
   for(let i=cand.length-1;i>0;i--){const j=rnd(i+1); const x=cand[i]; cand[i]=cand[j]; cand[j]=x;}
   const pick=cand.slice(0,n);
-  showBanner('Bônus de jogadas!'); sfx.special();
+  showBanner('Bônus de jogadas!'); quietChain=false; sfx.bonusStart();
   const keys=new Set();
   for(let i=0;i<pick.length;i++){
     const [r,c]=pick[i], t=grid[r][c]; t.special=i%2?'v':'h'; t.s=1.35; keys.add(key(r,c));
-    moves=Math.max(0,moves-1); updateHud(); sfx.tick(i); await sleep(110);
+    moves=Math.max(0,moves-1); updateHud(); sfx.bonusTick(i); await sleep(110);
   }
   moves=0; updateHud(); await sleep(350);
-  addScore(m0*250,N/2-.5,N/2-.5);
+  sfx.bonusEnd(); addScore(m0*250,N/2-.5,N/2-.5);
   await removeCells(keys,3,[]);
   await settle(); await resolve(null,[],4);
 }
@@ -1706,7 +1709,7 @@ function showResult(o){
     if(q<1)requestAnimationFrame(tick); else {const sb=$('rScore'); sb.classList.remove('pop'); void sb.offsetWidth; sb.classList.add('pop'); if(o.newBest){$('rBest').hidden=false; sfx.record();}}
   })(performance.now());
   sfx.thud(); if(lastCoinGain)setTimeout(()=>{try{sfx.chip();}catch(e){}},900);
-  if(win){startConf(); setTimeout(()=>sfx.win(),reduce?200:550+Math.max(1,o.stars)*420+150);} else setTimeout(()=>sfx.lose(),250);
+  if(win){startConf(); setTimeout(()=>sfx.win(o.stars),reduce?200:550+Math.max(1,o.stars)*420+150);} else setTimeout(()=>sfx.lose(),250);
 }
 
 function endLevel(){
@@ -2799,7 +2802,7 @@ $('scrSplash').addEventListener('click',()=>{ensureAudio(); goMap(); setTimeout(
 $('scrSplash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); ensureAudio(); goMap(); setTimeout(()=>showInstall(false),500);}});
 
 /* ---------- guia de instalação (primeiro acesso) ---------- */
-const APP_VER='v79';
+const APP_VER='v80';
 
 /* ---------- aviso de nova versão (evita ficar preso numa versão antiga em cache) ---------- */
 let updNew='';
