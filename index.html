@@ -737,8 +737,8 @@ html{font-synthesis-weight:none}
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg>
 </button>
 <script src="assets.js?v=79"></script>
-<script src="sounds.js?v=84"></script>
-<script src="i18n.js?v=84"></script>
+<script src="sounds.js?v=85"></script>
+<script src="i18n.js?v=85"></script>
 <script>
 (function(){
 'use strict';
@@ -814,10 +814,13 @@ function ensureAudio(){
 const SMP={}; let smpLoading=false;
 function loadSmp(){
   if(smpLoading||!AC)return; smpLoading=true;
-  Object.keys(SMP_SRC).forEach(k=>{try{
+  /* decodifica um som de cada vez, para não competir com a música que está começando */
+  const first=['click','swap','back','ok','tick','bad','coin','coins','goal','open','toggle','whoosh1','explode'];
+  const keys=first.filter(k=>SMP_SRC[k]).concat(Object.keys(SMP_SRC).filter(k=>first.indexOf(k)<0));
+  keys.forEach((k,n)=>setTimeout(()=>{try{
     const bin=atob(SMP_SRC[k]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const done=b=>{SMP[k]=b;}; const pr=AC.decodeAudioData(u.buffer,done,()=>{}); if(pr&&pr.catch)pr.catch(()=>{});
-  }catch(e){}});
+  }catch(e){}},n*35));
 }
 function smp(k,vol,rate,delay){
   if(!AC||!soundOn||!SMP[k])return false;
@@ -839,7 +842,7 @@ function musicStart(){
     MUS.playing=true; const el=musEl(MUS.want); clearInterval(el._f);
     if(el.paused)el.volume=0;
     const p=el.play(); if(p&&p.catch)p.catch(()=>{MUS.playing=false;});
-    musFade(el,MUS_VOL,MUS_VOL/16);
+    musFade(el,MUS_VOL,MUS_VOL/5);
   }catch(e){MUS.playing=false;}
 }
 function musicStop(){
@@ -854,6 +857,7 @@ window.addEventListener('pageshow',()=>{ try{if(AC&&AC.state!=='running')AC.resu
 function audDiag(){ const vt=document.getElementById('verTag'); if(!vt)return; const m=MUS.els[MUS.want];
   vt.textContent=APP_VER+' · '+(AC?AC.state:'sem áudio')+' · '+Object.keys(SMP).length+' sons'+(musicOn?(m&&!m.paused?' · ♪':' · ♪?'):' · ♪off')+(soundOn?'':' · mudo'); }
 setInterval(audDiag,1500);
+setTimeout(()=>{ try{musicStart();}catch(e){} },0); /* tenta tocar já na abertura (app instalado costuma deixar); senão toca no primeiro toque */
 function OUT(){ return AC.destination; }
 function tone(f,d,type,vol,delay,slide){
   if(!AC||!soundOn)return;
@@ -2786,7 +2790,7 @@ function drawLegend(){
 }
 $('hdMascot').src=IMG_SRC.wave; $('homeMascot').src=IMG_SRC.wave; $('homeHeart').src=IMG_SRC.heart; $('mapMascot').src=IMG_SRC.wave; $('mapHeart').src=IMG_SRC.heart; $('splashImg').src=IMG_SRC.title; $('splashBg').src=IMG_SRC.title; $('biH').src=IMG_SRC.bstHammer; $('biS').src=IMG_SRC.bstSwap; $('biM').src=IMG_SRC.bstMoves; $('roomImg').src=IMG_SRC.room; $('roomImg2').src=IMG_SRC.roomOk;
 document.documentElement.style.setProperty('--bgimg','url('+IMG_SRC.bg+')'); $('heartImg').src=IMG_SRC.heart;
-loadSave(); $('btnMusic').setAttribute('aria-pressed',String(musicOn)); $('btnMusic').setAttribute('aria-label',musicOn?'Música ligada':'Música desligada'); try{updateCoins();}catch(e){}
+loadSave(); try{const _m=musEl('menu'); _m.load();}catch(e){} $('btnMusic').setAttribute('aria-pressed',String(musicOn)); $('btnMusic').setAttribute('aria-label',musicOn?'Música ligada':'Música desligada'); try{updateCoins();}catch(e){}
 loadImgs(()=>{sprites.clear(); ICON={}; drawLegend(); if(spec)updateHud();});
 readTokens();
 resize();
@@ -2809,7 +2813,7 @@ $('scrSplash').addEventListener('click',()=>{ensureAudio(); goMap(); setTimeout(
 $('scrSplash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); ensureAudio(); goMap(); setTimeout(()=>showInstall(false),500);}});
 
 /* ---------- guia de instalação (primeiro acesso) ---------- */
-const APP_VER='v84';
+const APP_VER='v85';
 
 /* ---------- aviso de nova versão (evita ficar preso numa versão antiga em cache) ---------- */
 let updNew='';
@@ -2952,7 +2956,7 @@ const lvBucket=n=>{n=+n||0; const a=Math.floor((n-1)/10)*10+1; return a+'-'+(a+9
   wrap('ADS',()=>{ const f=ADS.rewarded; ADS.rewarded=function(cb){ track('/anuncio/pedido','Anúncio premiado',true); return f.apply(ADS,arguments); }; });
   window.addEventListener('appinstalled',()=>track('/app/instalou','App instalado',true));
 })();
-if(location.hash==='#debug')window.__gm={raceForce(v){raceForce=v;},openRace,showTut,musState(){const e=MUS.els[MUS.want]; return e?{want:MUS.want,paused:e.paused,t:e.currentTime,v:e.volume,err:e.error&&e.error.code}:{want:MUS.want};},smpCount(){return Object.keys(SMP).length;},goMap,showDaily,openShop,showNoLives,showBanner,checkUpdate,showEpisodeDone,renderMap,show,setMax(n){maxLevel=n;},startConf,showTut,tutBuild,tutDraw,TUTS,runTuts,enterGame,pendTuts,tutSeenReset(){tutSeen={};},forceLose(){moves=0;busy=false;afterTurn();},forceWin(){goals.forEach(g=>{if(g.k==="score")score=Math.max(score,g.n*1.6);else g.got=g.n;});busy=false;afterTurn();},findGroups,buildSpec,SHAPES,startLevel,findMove,trySwap,get busy(){return busy;},get over(){return over;},get moves(){return moves;},get won(){return goalsDone();},get score(){return score;},get grid(){return grid;},get goals(){return goals;},get ice(){return ice;},get spec(){return spec;}};
+if(location.hash==='#debug')window.__gm={raceForce(v){raceForce=v;},openRace,showTut,musSeekEnd(){const e=MUS.els[MUS.want]; if(e)e.currentTime=Math.max(0,e.duration-1.5);},musState(){const e=MUS.els[MUS.want]; return e?{want:MUS.want,paused:e.paused,t:e.currentTime,v:e.volume,err:e.error&&e.error.code}:{want:MUS.want};},smpCount(){return Object.keys(SMP).length;},goMap,showDaily,openShop,showNoLives,showBanner,checkUpdate,showEpisodeDone,renderMap,show,setMax(n){maxLevel=n;},startConf,showTut,tutBuild,tutDraw,TUTS,runTuts,enterGame,pendTuts,tutSeenReset(){tutSeen={};},forceLose(){moves=0;busy=false;afterTurn();},forceWin(){goals.forEach(g=>{if(g.k==="score")score=Math.max(score,g.n*1.6);else g.got=g.n;});busy=false;afterTurn();},findGroups,buildSpec,SHAPES,startLevel,findMove,trySwap,get busy(){return busy;},get over(){return over;},get moves(){return moves;},get won(){return goalsDone();},get score(){return score;},get grid(){return grid;},get goals(){return goals;},get ice(){return ice;},get spec(){return spec;}};
 startLevel(maxLevel,false);
 requestAnimationFrame(frame);
 })();
