@@ -737,8 +737,8 @@ html{font-synthesis-weight:none}
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg>
 </button>
 <script src="assets.js?v=79"></script>
-<script src="sounds.js?v=85"></script>
-<script src="i18n.js?v=85"></script>
+<script src="sounds.js?v=86"></script>
+<script src="i18n.js?v=86"></script>
 <script>
 (function(){
 'use strict';
@@ -850,14 +850,15 @@ function musicStop(){
   Object.keys(MUS.els).forEach(k=>{const el=MUS.els[k]; if(!el.paused)musFade(el,0,.05,()=>{ if(!MUS.playing||MUS.want!==k)try{el.pause();}catch(e){} });});
 }
 function musicSet(t){ if(t===MUS.want)return; const was=MUS.playing; MUS.want=t; if(was){musicStop(); MUS.playing=false; musicStart();} }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden)musicStop(); else if(AC&&musicOn)musicStart(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)musicStop(); else if(musicOn)musicStart(); });
 /* destrava o áudio em QUALQUER toque (o Chrome do celular suspende o som ao ir para segundo plano) */
-['pointerdown','touchstart','touchend','mousedown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ try{ensureAudio();}catch(e){} audDiag(); },{capture:true,passive:true}));
+['pointerdown','touchstart','touchend','pointerup','mouseup','click','mousedown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ try{ensureAudio();}catch(e){} audDiag(); },{capture:true,passive:true}));
 window.addEventListener('pageshow',()=>{ try{if(AC&&AC.state!=='running')AC.resume();}catch(e){} });
 function audDiag(){ const vt=document.getElementById('verTag'); if(!vt)return; const m=MUS.els[MUS.want];
   vt.textContent=APP_VER+' · '+(AC?AC.state:'sem áudio')+' · '+Object.keys(SMP).length+' sons'+(musicOn?(m&&!m.paused?' · ♪':' · ♪?'):' · ♪off')+(soundOn?'':' · mudo'); }
 setInterval(audDiag,1500);
-setTimeout(()=>{ try{musicStart();}catch(e){} },0); /* tenta tocar já na abertura (app instalado costuma deixar); senão toca no primeiro toque */
+setTimeout(()=>{ try{musicStart();}catch(e){} },0);
+(function(){ let n=0; const iv=setInterval(()=>{ n++; if(n>40){clearInterval(iv);return;} try{ const el=MUS.els[MUS.want]; if(musicOn&&!document.hidden&&(!el||el.paused)){ MUS.playing=false; musicStart(); } }catch(e){} },250); })(); /* tenta tocar já na abertura (app instalado costuma deixar); senão toca no primeiro toque */
 function OUT(){ return AC.destination; }
 function tone(f,d,type,vol,delay,slide){
   if(!AC||!soundOn)return;
@@ -2813,7 +2814,7 @@ $('scrSplash').addEventListener('click',()=>{ensureAudio(); goMap(); setTimeout(
 $('scrSplash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); ensureAudio(); goMap(); setTimeout(()=>showInstall(false),500);}});
 
 /* ---------- guia de instalação (primeiro acesso) ---------- */
-const APP_VER='v85';
+const APP_VER='v86';
 
 /* ---------- aviso de nova versão (evita ficar preso numa versão antiga em cache) ---------- */
 let updNew='';
