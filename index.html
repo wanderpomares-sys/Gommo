@@ -736,8 +736,8 @@ html{font-synthesis-weight:none}
   </div>
 </div>
 <script src="assets.js?v=79"></script>
-<script src="sounds.js?v=80"></script>
-<script src="i18n.js?v=80"></script>
+<script src="sounds.js?v=81"></script>
+<script src="i18n.js?v=81"></script>
 <script>
 (function(){
 'use strict';
@@ -824,23 +824,28 @@ function smp(k,vol,rate,delay){
 }
 const SND=1.7; let quietChain=false; /* depois de limpar linha/coluna, os "plins" sintetizados da cascata ficam mudos até a próxima jogada */
 /* ---------- música de fundo (arquivo MP3 em loop) ---------- */
-const MUSIC_URL='music.mp3?v=72', MUS_VOL=.32;
-const MUS={el:null,playing:false,fade:0};
+const MUSIC_URL='music.mp3?v=72', MUSIC_MENU_URL='music-menu.mp3?v=80', MUS_VOL=.32;
+/* duas trilhas: "menu" (abertura e mapa) e "game" (dentro das fases) */
+const MUS={els:{},want:'menu',playing:false};
+function musEl(t){ if(!MUS.els[t]){const e=new Audio(t==='game'?MUSIC_URL:MUSIC_MENU_URL); e.loop=true; e.preload='auto'; MUS.els[t]=e;} return MUS.els[t]; }
+function musFade(el,to,step,done){
+  clearInterval(el._f);
+  el._f=setInterval(()=>{ let v=el.volume; v=to>v?Math.min(to,v+step):Math.max(to,v-step); try{el.volume=v;}catch(e){} if(v===to){clearInterval(el._f); if(done)done();} },60);
+}
 function musicStart(){
   if(!musicOn||MUS.playing)return;
   try{
-    if(!MUS.el){MUS.el=new Audio(MUSIC_URL); MUS.el.loop=true; MUS.el.preload='auto';}
-    MUS.playing=true; clearInterval(MUS.fade);
-    const el=MUS.el; el.volume=0;
+    MUS.playing=true; const el=musEl(MUS.want); clearInterval(el._f);
+    if(el.paused)el.volume=0;
     const p=el.play(); if(p&&p.catch)p.catch(()=>{MUS.playing=false;});
-    let v=0; MUS.fade=setInterval(()=>{ v=Math.min(MUS_VOL,v+MUS_VOL/20); try{el.volume=v;}catch(e){} if(v>=MUS_VOL)clearInterval(MUS.fade); },100);
+    musFade(el,MUS_VOL,MUS_VOL/16);
   }catch(e){MUS.playing=false;}
 }
 function musicStop(){
-  MUS.playing=false; clearInterval(MUS.fade);
-  const el=MUS.el; if(!el)return;
-  let v=el.volume; MUS.fade=setInterval(()=>{ v=Math.max(0,v-.06); try{el.volume=v;}catch(e){} if(v<=0){clearInterval(MUS.fade); try{el.pause();}catch(e){}} },50);
+  MUS.playing=false;
+  Object.keys(MUS.els).forEach(k=>{const el=MUS.els[k]; if(!el.paused)musFade(el,0,.05,()=>{ if(!MUS.playing||MUS.want!==k)try{el.pause();}catch(e){} });});
 }
+function musicSet(t){ if(t===MUS.want)return; const was=MUS.playing; MUS.want=t; if(was){musicStop(); MUS.playing=false; musicStart();} }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden)musicStop(); else if(AC&&musicOn)musicStart(); });
 function OUT(){ return AC.destination; }
 function tone(f,d,type,vol,delay,slide){
@@ -2064,6 +2069,7 @@ function refreshLegend(){
 const EPBG=[1,0,5,2,4,3];
 function setBg(src){document.documentElement.style.setProperty('--bgimg','url('+src+')');}
 function show(name){
+  musicSet(name==='game'?'game':'menu');
   if(name!=='game')setBg(IMG_SRC.bg);
   $('scrSplash').hidden=name!=='splash'; $('scrMap').hidden=name!=='map'; $('scrHome').hidden=name!=='home'; $('scrGame').hidden=name!=='game';
   window.scrollTo(0,0);
@@ -2802,7 +2808,7 @@ $('scrSplash').addEventListener('click',()=>{ensureAudio(); goMap(); setTimeout(
 $('scrSplash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); ensureAudio(); goMap(); setTimeout(()=>showInstall(false),500);}});
 
 /* ---------- guia de instalação (primeiro acesso) ---------- */
-const APP_VER='v80';
+const APP_VER='v81';
 
 /* ---------- aviso de nova versão (evita ficar preso numa versão antiga em cache) ---------- */
 let updNew='';
@@ -2945,7 +2951,7 @@ const lvBucket=n=>{n=+n||0; const a=Math.floor((n-1)/10)*10+1; return a+'-'+(a+9
   wrap('ADS',()=>{ const f=ADS.rewarded; ADS.rewarded=function(cb){ track('/anuncio/pedido','Anúncio premiado',true); return f.apply(ADS,arguments); }; });
   window.addEventListener('appinstalled',()=>track('/app/instalou','App instalado',true));
 })();
-if(location.hash==='#debug')window.__gm={raceForce(v){raceForce=v;},openRace,showTut,musState(){return MUS.el?{paused:MUS.el.paused,t:MUS.el.currentTime,v:MUS.el.volume,err:MUS.el.error&&MUS.el.error.code}:null;},smpCount(){return Object.keys(SMP).length;},goMap,showDaily,openShop,showNoLives,showBanner,checkUpdate,showEpisodeDone,renderMap,show,setMax(n){maxLevel=n;},startConf,showTut,tutBuild,tutDraw,TUTS,runTuts,enterGame,pendTuts,tutSeenReset(){tutSeen={};},forceLose(){moves=0;busy=false;afterTurn();},forceWin(){goals.forEach(g=>{if(g.k==="score")score=Math.max(score,g.n*1.6);else g.got=g.n;});busy=false;afterTurn();},findGroups,buildSpec,SHAPES,startLevel,findMove,trySwap,get busy(){return busy;},get over(){return over;},get moves(){return moves;},get won(){return goalsDone();},get score(){return score;},get grid(){return grid;},get goals(){return goals;},get ice(){return ice;},get spec(){return spec;}};
+if(location.hash==='#debug')window.__gm={raceForce(v){raceForce=v;},openRace,showTut,musState(){const e=MUS.els[MUS.want]; return e?{want:MUS.want,paused:e.paused,t:e.currentTime,v:e.volume,err:e.error&&e.error.code}:{want:MUS.want};},smpCount(){return Object.keys(SMP).length;},goMap,showDaily,openShop,showNoLives,showBanner,checkUpdate,showEpisodeDone,renderMap,show,setMax(n){maxLevel=n;},startConf,showTut,tutBuild,tutDraw,TUTS,runTuts,enterGame,pendTuts,tutSeenReset(){tutSeen={};},forceLose(){moves=0;busy=false;afterTurn();},forceWin(){goals.forEach(g=>{if(g.k==="score")score=Math.max(score,g.n*1.6);else g.got=g.n;});busy=false;afterTurn();},findGroups,buildSpec,SHAPES,startLevel,findMove,trySwap,get busy(){return busy;},get over(){return over;},get moves(){return moves;},get won(){return goalsDone();},get score(){return score;},get grid(){return grid;},get goals(){return goals;},get ice(){return ice;},get spec(){return spec;}};
 startLevel(maxLevel,false);
 requestAnimationFrame(frame);
 })();
