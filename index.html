@@ -689,13 +689,14 @@ html{font-synthesis-weight:none}
 <div class="wel" id="wel" hidden role="dialog" aria-labelledby="welT">
   <div class="wel-bg"><div class="wel-rays"></div><div class="wel-gems" id="welGems"></div><div class="wel-spk" id="welSpk"></div></div>
   <div class="wel-card">
-    <div class="wel-bubble"><b id="welT">Oi! Eu sou o Gemmo!</b><span>Você quer me <u>instalar</u> no seu celular ou prefere <u>já ir jogando</u>?</span><small>Instalar é rapidinho! Mas se quiser, pode começar jogando agora.</small></div>
+    <div class="wel-bubble"><b id="welT">Oi! Eu sou o Gemmo!</b><span>Você quer me <u>instalar</u> no seu celular ou prefere <u>já ir jogando</u>?</span><small>É grátis e não precisa de Play Store: instala direto do navegador, rapidinho! Se preferir, jogue agora que eu pergunto de novo depois.</small></div>
     <img id="welGm" class="wel-gm" alt="">
     <div class="wel-btns">
       <button type="button" class="btn go gold" id="welInst"><svg class="ic" aria-hidden="true"><use href="#ic-install"/></svg><span>Instalar rapidinho</span></button>
       <button type="button" class="btn go" id="welPlay"><svg class="ic" aria-hidden="true"><use href="#ic-play"/></svg><span>Jogar agora</span></button>
     </div>
     <div class="wel-note">Se mudar de ideia, é só tocar no botão do celular no mapa.</div>
+    <button type="button" class="rlink" id="welHave">Já instalei o Gemmo</button>
   </div>
 </div>
 <div class="inst" id="inst" hidden role="dialog" aria-labelledby="instT">
@@ -2832,7 +2833,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 setInterval(checkUpdate,300000);
 let deferredInstall=null;
 try{const vt=document.createElement('div'); vt.id='verTag'; vt.textContent=APP_VER; vt.style.cssText='position:fixed;left:8px;bottom:4px;z-index:90;font:700 11px sans-serif;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 1px 2px #000'; document.body.appendChild(vt);}catch(e){}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); deferredInstall=e;});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); deferredInstall=e; try{ if(typeof showInstall==='function'&&document.readyState!=='loading') setTimeout(()=>showInstall(false),600); }catch(x){} });
 const isStandalone=()=>{try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}};
 const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const INST={
@@ -2892,20 +2893,28 @@ function buildWelcomeFx(ga,ka){
 function showWelcome(){ $('welGm').src=IMG_SRC.wave; buildWelcomeFx(); $('wel').hidden=false; }
 function showInstall(force){
   if(!force){
-    try{ if(localStorage.getItem('gemmo_inst')||isStandalone())return; }catch(e){ if(isStandalone())return; }
+    if(isStandalone()){ try{localStorage.setItem('gemmo_inst','1');}catch(e){} return; }
+    try{ if(localStorage.getItem('gemmo_inst')||sessionStorage.getItem('gemmo_inst_s'))return; }catch(e){}
     if(!$('wel').hidden||!$('inst').hidden)return;
+    /* não insistir com quem já instalou: Android/PC só perguntam quando o navegador oferece instalar */
+    const ua=navigator.userAgent||'';
+    const can=isIOS()||/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua)||(/Firefox|FxiOS/i.test(ua)&&/Android/i.test(ua))||!!deferredInstall;
+    if(!can)return;
+    try{ if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a=>{ if(a&&a.length){ try{localStorage.setItem('gemmo_inst','1');}catch(e){} $('wel').hidden=true; } }).catch(()=>{}); }catch(e){}
     showWelcome(); return;
   }
   $('wel').hidden=true; openGuide(0);
 }
-function closeInstall(){ $('inst').hidden=true; try{localStorage.setItem('gemmo_inst','1');}catch(e){} }
+function closeInstall(){ $('inst').hidden=true; try{sessionStorage.setItem('gemmo_inst_s','1');}catch(e){} }
+function markInstalled(){ try{localStorage.setItem('gemmo_inst','1');}catch(e){} $('wel').hidden=true; $('inst').hidden=true; }
 $('tabA').addEventListener('click',()=>instPick('a'));
 $('tabI').addEventListener('click',()=>instPick('i'));
 $('instLater').addEventListener('click',closeInstall);
 $('btnInstMap').addEventListener('click',()=>showInstall(true));
 $('welInst').addEventListener('click',()=>{ensureAudio(); $('wel').hidden=true; openGuide(1);});
-$('welPlay').addEventListener('click',()=>{ensureAudio(); $('wel').hidden=true; try{localStorage.setItem('gemmo_inst','1');}catch(e){} if(!$('scrSplash').hidden)goMap();});
-setTimeout(()=>showInstall(false),500);
+$('welPlay').addEventListener('click',()=>{ensureAudio(); $('wel').hidden=true; try{sessionStorage.setItem('gemmo_inst_s','1');}catch(e){} if(!$('scrSplash').hidden)goMap();});
+$('welHave').addEventListener('click',()=>{ensureAudio(); markInstalled(); if(!$('scrSplash').hidden)goMap();});
+setTimeout(()=>showInstall(false),500); setTimeout(()=>showInstall(false),4000);
 $('instGo').addEventListener('click',async()=>{
   const m=$('instGo').dataset.m;
   if(m==='next'){instS.stage++; instRender(); return;}

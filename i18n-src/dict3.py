@@ -29,3 +29,7 @@ RX=[
  [r'Jogar fase (\d+)','Play level $1','Jugar nivel $1','Level $1 spielen'],
 ]
 D3+=[['Privacidade','Privacy','Privacidad','Datenschutz']]
+D3+=[
+['É grátis e não precisa de Play Store: instala direto do navegador, rapidinho! Se preferir, jogue agora que eu pergunto de novo depois.','It\'s free and needs no app store: install it straight from your browser, super quick! If you prefer, play now and I\'ll ask again later.','¡Es gratis y no necesita tienda de apps: se instala directo desde el navegador, rapidito! Si prefieres, juega ya y te vuelvo a preguntar después.','Es ist kostenlos und braucht keinen App-Store: Die Installation geht direkt im Browser, ganz schnell! Wenn du magst, spiel jetzt, ich frage später noch einmal.'],
+['Já instalei o Gemmo','I already installed Gemmo','Ya instalé a Gemmo','Ich habe Gemmo schon installiert'],
+]
