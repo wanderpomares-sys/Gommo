@@ -1,7 +1,7 @@
 {
   "name": "Gemmo Combo",
   "short_name": "Gemmo",
-  "description": "Jogo match-3 com o Gemmo e o mundo das gemas",
+  "description": "Jogo de combinar gemas com o Gemmo: fases, desafios, estrelas e muita diversão. Grátis!",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -23,16 +23,59 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
-  "related_applications": [
+  "id": "/?source=pwa",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "screenshots": [
     {
-      "platform": "webapp",
-      "url": "https://gemmo.com.br/manifest.webmanifest"
+      "src": "screenshots/s0_abertura.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Abertura do Gemmo Combo"
+    },
+    {
+      "src": "screenshots/s1_mapa.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Mapa de fases"
+    },
+    {
+      "src": "screenshots/s2_jogo.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Combine as gemas"
+    },
+    {
+      "src": "screenshots/s3_comemoracao.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Comemoração a cada fase"
+    },
+    {
+      "src": "screenshots/s4_resultado.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Estrelas e recompensas"
     }
-  ]
+  ],
+  "prefer_related_applications": false
 }

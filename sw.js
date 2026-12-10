@@ -1,5 +1,5 @@
-const CACHE='gemmo-v13';
-const FILES=['./','index.html','assets.js','sounds.js','i18n.js','music.mp3?v=72','music-menu.mp3?v=80','manifest.webmanifest','privacidade.html','icons/icon-192.png','icons/icon-512.png'];
+const CACHE='gemmo-v14';
+const FILES=['./','index.html','assets.js','sounds.js','i18n.js','music.mp3?v=72','music-menu.mp3?v=80','manifest.webmanifest','privacidade.html','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 /* resposta parcial (Range) a partir do arquivo em cache: o navegador pede a música em pedaços e precisa de 206 */
