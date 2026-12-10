@@ -44,3 +44,15 @@ Eventos: /jogo/fase-iniciada, /jogo/faixa-1-10 (progresso), /jogo/vitoria, /jogo
 - `i18n.js` traduz as strings na entrada do DOM e do canvas; o código do jogo continua em português. Idioma = escolha salva (botão 🌐 no mapa e na abertura) ou idioma do celular; fora dos 4, inglês.
 - Para adicionar/alterar textos: acrescentar `[pt, en, es, de]` no dicionário (fonte em i18n-src/, rode `python3 i18n-src/gen.py`) e subir `?v=` do i18n.js.
 - A prévia do WhatsApp/Google (meta tags) continua em português, pois os robôs não executam JavaScript.
+
+## Monetização (sem vendas)
+O jogo **não vende nada**: `MONET.sell=false` remove pacotes de moedas, oferta inicial e preço do passe. A receita vem de:
+- **Vídeos premiados** (`ADS.rewarded`): vida, moedas, impulsionadores, vidas infinitas 15 min, cofrinho, trilha Premium (2 vídeos), +5 jogadas na derrota, dobrar moedas na vitória, dobrar presente diário. Limite de 10 por dia (`ADCAP`).
+- **Amigos**: convite por link (`?ref=`), +30 moedas por convite enviado (3 por dia) e bônus de boas-vindas para quem chega pelo link.
+- Para ativar anúncios reais, defina `window.GEMMO_ADS={showRewarded(cb){...}}` (cb(true) quando o vídeo termina) e troque `MONET.test` para `false`.
+
+### Play Store / anúncios (lembretes)
+1. Declarar anúncios em "Conteúdo do app" e atualizar o formulário de Segurança dos dados.
+2. A política de privacidade já cita anúncios; incluir consentimento LGPD para anúncios personalizados antes de ligar o provedor.
+3. PWA/TWA usa AdSense for Games (regras e aprovação próprias); AdMob exige app nativo (Capacitor).
+4. Anúncios não podem enganar nem atrapalhar o uso. Estratégia: pouca propaganda, só vídeos que o jogador escolhe.
