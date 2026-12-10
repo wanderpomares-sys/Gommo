@@ -2934,7 +2934,7 @@ $('scrSplash').addEventListener('click',()=>{ensureAudio(); goMap(); setTimeout(
 $('scrSplash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); ensureAudio(); goMap(); setTimeout(()=>showInstall(false),500);}});
 
 /* ---------- guia de instalação (primeiro acesso) ---------- */
-const APP_VER='v90';
+const APP_VER='v91';
 
 /* ---------- aviso de nova versão (evita ficar preso numa versão antiga em cache) ---------- */
 let updNew='';
@@ -2949,7 +2949,7 @@ async function checkUpdate(){
 $('updBtn').onclick=()=>{ location.href=location.pathname+'?v='+(updNew||Date.now()); };
 setTimeout(checkUpdate,2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
-setInterval(checkUpdate,300000);
+setInterval(()=>{ if(!document.hidden)checkUpdate(); },60000); window.addEventListener('focus',checkUpdate); window.addEventListener('pageshow',checkUpdate); window.addEventListener('online',checkUpdate);
 let deferredInstall=null;
 async function forceUpdate(){ try{ toast('Atualizando o jogo…'); }catch(e){} try{ if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister()));} if(window.caches){const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k)));} }catch(e){} location.href=location.pathname+'?v='+Date.now(); }
 try{const vt=document.createElement('div'); vt.id='verTag'; vt.textContent=APP_VER; vt.addEventListener('click',forceUpdate); vt.style.cssText='position:fixed;left:8px;bottom:4px;z-index:90;font:700 11px sans-serif;color:rgba(255,255,255,.55);padding:10px 14px 8px 8px;left:0;bottom:0;pointer-events:auto;text-shadow:0 1px 2px #000'; document.body.appendChild(vt);}catch(e){}
