@@ -535,6 +535,12 @@ html{font-synthesis-weight:none}
 #race[hidden],.racebtn[hidden]{display:none}
 .rbar{height:20px; border-radius:999px; background:rgba(0,0,0,.4); border:2px solid #E8B64A; overflow:hidden; margin:6px 0 12px}
 .rbar i{display:block; height:100%; background:linear-gradient(180deg,#ffe27a,#f0a21a); transition:width .5s}
+/* botão "Jogar fase" do mapa: verde vivo, texto branco legível (v89) */
+.map .foot .btn.primary{position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:10px; min-height:62px; border-radius:26px; border:3px solid #1B6B27; background:linear-gradient(#9BF07F,#33B044 55%,#2A9A39); color:#fff; font:900 26px var(--font-display); letter-spacing:.03em; -webkit-text-stroke:0; paint-order:normal; text-shadow:0 2px 0 #14571e,0 0 8px rgba(10,60,20,.55); box-shadow:0 5px 0 #1F7A2B,0 10px 18px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.45); animation:mapplay 2.2s ease-in-out infinite}
+.map .foot .btn.primary::before{content:""; position:absolute; left:7%; right:7%; top:5px; height:34%; border-radius:18px; background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0)); pointer-events:none}
+.map .foot .btn.primary:active{transform:translateY(3px); box-shadow:0 2px 0 #1F7A2B,0 6px 12px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.45)}
+@keyframes mapplay{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@media (prefers-reduced-motion: reduce){.map .foot .btn.primary{animation:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2928,7 +2934,7 @@ $('scrSplash').addEventListener('click',()=>{ensureAudio(); goMap(); setTimeout(
 $('scrSplash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); ensureAudio(); goMap(); setTimeout(()=>showInstall(false),500);}});
 
 /* ---------- guia de instalação (primeiro acesso) ---------- */
-const APP_VER='v88';
+const APP_VER='v89';
 
 /* ---------- aviso de nova versão (evita ficar preso numa versão antiga em cache) ---------- */
 let updNew='';
