@@ -56,3 +56,6 @@ O jogo **não vende nada**: `MONET.sell=false` remove pacotes de moedas, oferta 
 2. A política de privacidade já cita anúncios; incluir consentimento LGPD para anúncios personalizados antes de ligar o provedor.
 3. PWA/TWA usa AdSense for Games (regras e aprovação próprias); AdMob exige app nativo (Capacitor).
 4. Anúncios não podem enganar nem atrapalhar o uso. Estratégia: pouca propaganda, só vídeos que o jogador escolhe.
+
+### Versão 1 da Play Store: sem anúncios
+`MONET.ads=false` (padrão): somem os vídeos premiados, a trilha Premium vem liberada, o cofrinho abre sem vídeo e a política de privacidade diz que não há anúncios. Para a v2: ligar um provedor real, `MONET.ads=true`, declarar anúncios no Play Console, atualizar a Segurança dos dados e a política de privacidade.

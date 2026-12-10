@@ -1884,7 +1884,7 @@ function showEpisodeDone(lvl){
 
 /* ---------- economia / monetização ---------- */
 /* MONET: troque 'test' para false e plugue o SDK real em window.GEMMO_ADS / window.GEMMO_IAP (veja README). */
-const MONET={test:true, adSeconds:5, sell:false}; /* sell:false → nenhuma compra em dinheiro; a receita vem de vídeos premiados e anúncios */
+const MONET={test:true, adSeconds:5, sell:false, ads:false}; /* ads:false → versão 1 da Play Store, sem anúncios nem vídeos; ligue quando houver provedor real */ /* sell:false → nenhuma compra em dinheiro; a receita vem de vídeos premiados e anúncios */
 const COIN='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFF3A6"/><stop offset=".45" stop-color="#FFC531"/><stop offset="1" stop-color="#C77A0A"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)" stroke="#8A4F05" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#B86F0B" stroke-width="3"/><path d="M32 17l4.4 9 9.9 1.4-7.2 7 1.7 9.8L32 39.5l-8.8 4.7 1.7-9.8-7.2-7 9.9-1.4z" fill="#FFF3A6" stroke="#B86F0B" stroke-width="2" stroke-linejoin="round"/></svg>');
 const COST={lives:100, hammer:30, swap:40, moves:50, inf30:120, inf60:200};
 const CONT=[50,100,150,200];            /* +5 jogadas: preço sobe a cada uso na mesma fase (como Royal Match / Candy Crush) */
@@ -1925,7 +1925,7 @@ function buyPack(id,grant){
 }
 
 const monthKey=()=>{const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1);};
-function passSync(){ if(pass.m!==monthKey())pass={m:monthKey(),k:0,f:[],p:[],prem:false,v:0}; }
+function passSync(){ if(pass.m!==monthKey())pass={m:monthKey(),k:0,f:[],p:[],prem:false,v:0}; if(!MONET.ads)pass.prem=true; /* sem anúncios na v1: trilha Premium liberada para todos */ }
 function passReward(i,prem){
   const chest=i%5===0, r={coins:0,hammer:0,swap:0,moves:0,inf:0,t:''};
   if(!prem){
@@ -1967,7 +1967,7 @@ $('passX').addEventListener('click',()=>{$('pass').hidden=true; renderShop(); $(
 function updateDot(){ const on=passClaimable()>0||offerActive()||raceClaimable()>0; const c=$('mapCoins'); if(c)c.classList.toggle('dot',!!on); }
 function infLeft(){return Math.max(0,infUntil-Date.now());}
 function offerActive(){ if(!MONET.sell)return false; if(starterBought()||maxLevel<STARTER.minLevel)return false; if(!offerTs){offerTs=Date.now(); save();} return Date.now()-offerTs<STARTER.hours*3600e3; }
-function adsLeft(){ const k=todayKey(); if(adsDay.d!==k)adsDay={d:k,n:0}; return Math.max(0,ADCAP-adsDay.n); }
+function adsLeft(){ if(!MONET.ads)return 0; const k=todayKey(); if(adsDay.d!==k)adsDay={d:k,n:0}; return Math.max(0,ADCAP-adsDay.n); }
 
 /* ---------- impulsionadores antes da fase ---------- */
 const PRE={h:{c:40,t:'Listrada',e:'⚡'},bomb:{c:60,t:'Bomba',e:'💣'},m3:{c:35,t:'+3 jogadas',e:'➕'}};
@@ -2062,20 +2062,22 @@ function renderShop(){
   const row=(o)=>'<div class="shop-row'+(o.hot?' hot':'')+'" data-f="'+(o.f||'')+'"><img class="ic2" alt="" src="'+o.img+'"><div class="t"><b>'+o.t+'</b><small>'+o.s+'</small></div><button class="sbtn '+(o.cls||'')+'" data-a="'+o.a+'"'+(o.dis?' disabled':'')+'>'+o.b+'</button></div>';
   const cb=n=>'<img src="'+COIN+'" alt=""> '+n;
   let h='';
-  h+='<div class="shop-s">Vídeos grátis</div>';
   const vl=adsLeft(), vs='Assista a um vídeo · restam '+vl+' hoje';
+  if(MONET.ads){
+  h+='<div class="shop-s">Vídeos grátis</div>';
   h+=row({img:IMG_SRC.heart,t:'+1 vida',s:vs,b:'▶ Ver',cls:'ad',a:'adlife',dis:!vl});
   h+=row({img:COIN,t:'+25 moedas',s:vs,b:'▶ Ver',cls:'ad',a:'adcoin',dis:!vl});
   h+=row({img:IMG_SRC.bstHammer,t:'+1 Martelo',s:vs,b:'▶ Ver',cls:'ad',a:'adhammer',dis:!vl});
   h+=row({img:IMG_SRC.bstSwap,t:'+1 Troca livre',s:vs,b:'▶ Ver',cls:'ad',a:'adswap',dis:!vl});
   h+=row({img:IMG_SRC.bstMoves,t:'+1 de +5 jogadas',s:vs,b:'▶ Ver',cls:'ad',a:'admoves',dis:!vl});
   h+=row({img:IMG_SRC.heart,t:'Vidas infinitas 15 min',s:infLeft()?'Ativo: restam '+mmss(infLeft()):vs,b:'▶ Ver',cls:'ad',a:'adinf',dis:!vl});
+  }
   h+='<div class="shop-s">Amigos</div>';
   const fl=friendsLeft();
   h+=row({img:IMG_SRC.heart,t:'Convidar amigos',s:'+'+FRIEND_COINS+' moedas por convite enviado · restam '+fl+' hoje. Seu amigo ganha bônus de boas-vindas!',b:'Convidar',cls:'ad',a:'invite',dis:!fl});
   h+=row({img:IMG_SRC.heart,t:'Pedir vidas a um amigo',s:'Mande uma mensagem pedindo ajuda',b:'Pedir',cls:'ad',a:'askLife'});
   h+='<div class="shop-s">Passe do Gemmo</div>'+row({f:'pass',img:IMG_SRC.starOn,t:'Passe do mês',s:'Chaves '+pass.k+'/30 · '+(pass.prem?'Premium ativo':'trilha grátis ativa')+(passClaimable()?' · '+passClaimable()+' para pegar':''),b:passClaimable()?'Pegar':'Abrir',cls:passClaimable()?'':'ad',a:'pass'});
-  if(piggy>0)h+='<div class="shop-s">Cofrinho</div>'+row({img:COIN,t:'Cofrinho do Gemmo',s:piggy+' moedas guardadas'+(piggy<PIG.min?' · abre a partir de '+PIG.min:' · abra com um vídeo'),b:'▶ Abrir',cls:'ad',a:'piggy',dis:piggy<PIG.min||!vl});
+  if(piggy>0)h+='<div class="shop-s">Cofrinho</div>'+row({img:COIN,t:'Cofrinho do Gemmo',s:piggy+' moedas guardadas'+(piggy<PIG.min?' · abre a partir de '+PIG.min:(MONET.ads?' · abra com um vídeo':' · pronto para abrir')),b:(MONET.ads?'▶ Abrir':'Abrir'),cls:'ad',a:'piggy',dis:piggy<PIG.min||(MONET.ads&&!vl)});
   h+='<div class="shop-s">Usar moedas</div>';
   h+=row({f:'lives',img:IMG_SRC.heart,t:'Encher as vidas',s:'Volta para '+LIFE_MAX+' vidas',b:cb(COST.lives),cls:'gold',a:'lives'});
   h+=row({img:IMG_SRC.heart,t:'Vidas infinitas 30 min',s:infLeft()?'Ativo: restam '+mmss(infLeft()):'Jogue sem perder vidas',b:cb(COST.inf30),cls:'gold',a:'inf30'});
@@ -2096,7 +2098,7 @@ function shopAct(a){
   else if(a==='moves')spend(COST.moves,()=>{boost.moves++;});
   else if(a==='adlife'){ if(lives>=LIFE_MAX&&!infLeft()){toast('Suas vidas já estão cheias.');return;} ADS.rewarded(ok=>{if(ok){lives=Math.min(LIFE_MAX,lives+1); if(lives>=LIFE_MAX)lifeTs=0; else if(!lifeTs)lifeTs=Date.now(); save(); renderShop(); updateLives();}}); }
   else if(a==='pass'){ $('shop').hidden=true; openPass(); }
-  else if(a==='piggy'){ if(piggy<PIG.min)return; ADS.rewarded(ok=>{if(ok){coins+=piggy; toast('Cofrinho aberto: +'+piggy+' moedas!'); piggy=0; save(); renderShop(); updateCoins(); sfx.coins();}}); }
+  else if(a==='piggy'){ if(piggy<PIG.min)return; const open=ok=>{if(ok){coins+=piggy; toast('Cofrinho aberto: +'+piggy+' moedas!'); piggy=0; save(); renderShop(); updateCoins(); sfx.coins();}}; if(MONET.ads)ADS.rewarded(open); else open(true); }
   else if(a==='inf30'||a==='inf60'){ const m=a==='inf30'?30:60; spend(COST[a],()=>{infUntil=Math.max(Date.now(),infUntil)+m*60000; lifeTs=0;}); }
   else if(a==='adcoin')ADS.rewarded(ok=>{if(ok){coins+=25; save(); renderShop(); updateCoins(); try{sfx.coins();}catch(e){}}});
   else if(a==='adhammer'||a==='adswap'||a==='admoves'){ const k={adhammer:'hammer',adswap:'swap',admoves:'moves'}[a]; ADS.rewarded(ok=>{if(ok){boost[k]++; save(); renderShop(); refreshBoost(); try{sfx.coins();}catch(e){}}}); }
@@ -2182,7 +2184,7 @@ function showNoLives(){
   const p=$('ovPrimary'), s2=$('ovSecondary');
   const can=coins>=COST.lives;
   p.innerHTML='Recarregar tudo <img src="'+COIN+'" alt="" style="width:22px;height:22px;vertical-align:-5px"> '+COST.lives; p.onclick=()=>{ if(coins>=COST.lives){coins-=COST.lives; lives=LIFE_MAX; lifeTs=0; save(); updateCoins(); updateLives();} else openShop('lives'); };
-  s2.textContent='Ganhar 1 vida: ver anúncio (restam '+adsLeft()+')'; s2.onclick=()=>{ ADS.rewarded(ok=>{if(ok){lives=Math.min(LIFE_MAX,lives+1); if(lives>=LIFE_MAX)lifeTs=0; else if(!lifeTs)lifeTs=Date.now(); save(); updateLives();}}); };
+  s2.style.display=MONET.ads?'':'none'; s2.textContent='Ganhar 1 vida: ver anúncio (restam '+adsLeft()+')'; s2.onclick=()=>{ ADS.rewarded(ok=>{if(ok){lives=Math.min(LIFE_MAX,lives+1); if(lives>=LIFE_MAX)lifeTs=0; else if(!lifeTs)lifeTs=Date.now(); save(); updateLives();}}); };
   $('overlay').hidden=false; updateLives();
 }
 function toast(msg){
@@ -2936,7 +2938,7 @@ $('scrSplash').addEventListener('click',()=>{ensureAudio(); goMap(); setTimeout(
 $('scrSplash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); ensureAudio(); goMap(); setTimeout(()=>showInstall(false),500);}});
 
 /* ---------- guia de instalação (primeiro acesso) ---------- */
-const APP_VER='v92';
+const APP_VER='v93';
 
 /* ---------- aviso de nova versão (evita ficar preso numa versão antiga em cache) ---------- */
 let updNew='';

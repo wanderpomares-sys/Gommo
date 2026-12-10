@@ -14,11 +14,11 @@ O QUE TEM NO JOGO
 • Bônus de jogadas no fim da fase para somar ainda mais pontos
 • Mapa de aventura com episódios e salões para desbloquear
 • Presente diário e corrida de estrelas
-• Vídeos opcionais para ganhar vidas, moedas e impulsionadores
+• Trilha Premium do passe liberada para todos
 • Convide amigos e ganhe bônus
 • Música e efeitos sonoros, em português, inglês, espanhol e alemão
 
-100% grátis para jogar. Sem compras dentro do jogo. Vídeos de anúncio só aparecem se você escolher assistir.
+100% grátis para jogar. Sem anúncios e sem compras dentro do jogo.
 
 **Categoria:** Jogos > Quebra-cabeça (Puzzle)
 **Tags sugeridas:** quebra-cabeça, combinar 3, gemas, casual
@@ -27,10 +27,10 @@ O QUE TEM NO JOGO
 **Política de privacidade:** https://gemmo.com.br/privacidade.html
 
 ## Declarações do Play Console
-- Anúncios: **Sim, contém anúncios** (vídeos premiados opcionais). Atualizar quando o provedor real for ligado.
+- Anúncios: **Não** (v1 sem anúncios). Quando ligar anúncios na v2, mudar para Sim e atualizar a Segurança dos dados.
 - Compras no app: **Não**.
 - Público-alvo: 13 anos ou mais (não marcar "crianças").
-- Segurança dos dados: Google Analytics (identificadores do aparelho, dados anônimos de uso). Anúncios reais: provedor de anúncios (identificador de publicidade).
+- Segurança dos dados: Google Analytics (identificadores do aparelho, dados anônimos de uso), se estiver ativo no momento do envio. Sem anúncios nesta versão.
 - Classificação etária: questionário de jogo casual sem violência, sem apostas, sem conteúdo sensível.
 
 ## Pacote Android (PWABuilder)
