@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "br.com.gemmocombo.twa",
+    "sha256_cert_fingerprints": [
+      "4D:9D:CD:1C:A4:4F:26:F0:02:13:61:F5:05:1A:E9:3D:CD:D6:ED:7F:54:F1:5A:B4:94:33:1C:5C:14:3B:4A:E1"
+    ]
+  }
+}]
